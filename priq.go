@@ -42,10 +42,9 @@ func (s *store) Pop() any {
 
 // Q is a min-heap of strings; equal priority stays FIFO.
 type Q struct {
-	mu      sync.Mutex
-	data    store
-	next    int64
-	scratch []string
+	mu   sync.Mutex
+	data store
+	next int64
 }
 
 // New creates an empty priority queue.
@@ -102,15 +101,10 @@ func (q *Q) Values() []string {
 	defer q.mu.Unlock()
 	tmp := make(store, len(q.data))
 	copy(tmp, q.data)
-	n := len(tmp)
-	if cap(q.scratch) < n {
-		q.scratch = make([]string, n)
-	} else {
-		q.scratch = q.scratch[:n]
-	}
-	for i := 0; i < n; i++ {
+	out := make([]string, len(tmp))
+	for i := range out {
 		it := heap.Pop(&tmp).(item)
-		q.scratch[i] = it.value
+		out[i] = it.value
 	}
-	return q.scratch
+	return out
 }
