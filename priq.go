@@ -94,3 +94,17 @@ func (q *Q) Len() int {
 	defer q.mu.Unlock()
 	return q.data.Len()
 }
+
+// Values returns the queued values in dequeue order.
+func (q *Q) Values() []string {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	tmp := make(store, len(q.data))
+	copy(tmp, q.data)
+	out := make([]string, len(tmp))
+	for i := 0; i < len(out); i++ {
+		it := heap.Pop(&tmp).(item)
+		out[i] = it.value
+	}
+	return out
+}
