@@ -97,8 +97,5 @@ func (q *Q) Len() int {
 }
 
 func (q *Q) PushContext(ctx context.Context, priority int, value string) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
 	return q.Push(priority, value)
 }
