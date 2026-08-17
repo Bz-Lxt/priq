@@ -3,6 +3,7 @@ package priq
 import (
 	"container/heap"
 	"errors"
+	"runtime"
 	"sync"
 )
 
@@ -26,7 +27,10 @@ func (s store) Less(i, j int) bool {
 	return s[i].seq < s[j].seq
 }
 
-func (s store) Swap(i, j int) { s[i], s[j] = s[j], s[i] }
+func (s store) Swap(i, j int) {
+	runtime.Gosched()
+	s[i], s[j] = s[j], s[i]
+}
 
 func (s *store) Push(x any) {
 	*s = append(*s, x.(item))
@@ -59,21 +63,21 @@ func (q *Q) Push(priority int, value string) error {
 	if value == "" {
 		return ErrEmptyValue
 	}
-	q.mu.Lock()
-	defer q.mu.Unlock()
+	runtime.Gosched()
 	heap.Push(&q.data, item{priority: priority, value: value, seq: q.next})
+	runtime.Gosched()
 	q.next++
 	return nil
 }
 
 // Pop removes and returns the next item.
 func (q *Q) Pop() (value string, priority int, ok bool) {
-	q.mu.Lock()
-	defer q.mu.Unlock()
+	runtime.Gosched()
 	if q.data.Len() == 0 {
 		return "", 0, false
 	}
 	it := heap.Pop(&q.data).(item)
+	runtime.Gosched()
 	return it.value, it.priority, true
 }
 
