@@ -1,6 +1,7 @@
 package priq
 
 import (
+	"context"
 	"container/heap"
 	"errors"
 	"sync"
@@ -93,4 +94,11 @@ func (q *Q) Len() int {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	return q.data.Len()
+}
+
+func (q *Q) PushContext(ctx context.Context, priority int, value string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return q.Push(priority, value)
 }
